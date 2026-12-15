@@ -75,6 +75,7 @@ jobs:
           cat > gradle.properties <<'EOF'
           org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
           android.useAndroidX=true
+          android.nonTransitiveRClass=true
           kotlin.code.style=official
           EOF
 
@@ -331,7 +332,7 @@ jobs:
               }
               private fun parseJson(raw: String): AnswerResult? {
                   var s = raw.trim()
-                  s = s.replace(Regex("^```(?:json)?\s*"), "").replace(Regex("\s*```$"), "")
+                  s = s.replace(Regex("^```(?:json)?\\s*"), "").replace(Regex("\\s*```$"), "")
                   return try {
                       val obj = JSONObject(s)
                       AnswerResult(
@@ -635,7 +636,7 @@ jobs:
           echo "All project files written."
 
       - name: Build debug APK
-        run: gradle :app:assembleDebug -x lint
+        run: gradle :app:assembleDebug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
