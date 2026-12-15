@@ -2,9 +2,9 @@ name: build app
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
   pull_request:
-    branches: [ main, master ]
+    branches: [main, master]
   workflow_dispatch:
 
 jobs:
@@ -31,695 +31,607 @@ jobs:
 
       - name: Write project files
         run: |
-          set -e
-
           mkdir -p app/src/main/java/com/example/acellusautoanswer
           mkdir -p app/src/main/res/layout
           mkdir -p app/src/main/res/values
           mkdir -p app/src/main/res/xml
 
           cat > settings.gradle <<'EOF'
-pluginManagement {
-    repositories {
-        google()
-        mavenCentral()
-        gradlePluginPortal()
-    }
-}
-dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-    repositories {
-        google()
-        mavenCentral()
-    }
-}
-rootProject.name = "AcellusAutoAnswer"
-include ':app'
-EOF
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "AcellusAutoAnswer"
+          include ':app'
+          EOF
 
           cat > build.gradle <<'EOF'
-buildscript {
-    ext.kotlin_version = '1.9.22'
-    repositories {
-        google()
-        mavenCentral()
-    }
-    dependencies {
-        classpath 'com.android.tools.build:gradle:8.2.2'
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
-    }
-}
-
-allprojects {
-    repositories {
-        google()
-        mavenCentral()
-    }
-}
-
-tasks.register('clean', Delete) {
-    delete rootProject.layout.buildDirectory
-}
-EOF
+          buildscript {
+              ext.kotlin_version = '1.9.22'
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+              dependencies {
+                  classpath 'com.android.tools.build:gradle:8.2.2'
+                  classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+              }
+          }
+          tasks.register('clean', Delete) {
+              delete rootProject.layout.buildDirectory
+          }
+          EOF
 
           cat > gradle.properties <<'EOF'
-org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
-android.useAndroidX=true
-android.nonTransitiveRClass=true
-kotlin.code.style=official
-EOF
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          kotlin.code.style=official
+          EOF
 
           cat > app/build.gradle <<'EOF'
-plugins {
-    id 'com.android.application'
-    id 'org.jetbrains.kotlin.android'
-}
+          plugins {
+              id 'com.android.application'
+              id 'org.jetbrains.kotlin.android'
+          }
+          android {
+              namespace 'com.example.acellusautoanswer'
+              compileSdk 34
+              defaultConfig {
+                  applicationId "com.example.acellusautoanswer"
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName "1.0"
+              }
+              buildTypes {
+                  release {
+                      minifyEnabled false
+                      proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+                  }
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = '17'
+              }
+          }
+          dependencies {
+              implementation 'androidx.core:core-ktx:1.12.0'
+              implementation 'androidx.appcompat:appcompat:1.6.1'
+              implementation 'androidx.activity:activity-ktx:1.8.2'
+              implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+          }
+          EOF
 
-android {
-    namespace 'com.example.acellusautoanswer'
-    compileSdk 34
-
-    defaultConfig {
-        applicationId "com.example.acellusautoanswer"
-        minSdk 24
-        targetSdk 34
-        versionCode 1
-        versionName "1.0"
-    }
-
-    buildTypes {
-        release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-        }
-    }
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
-    }
-    kotlinOptions {
-        jvmTarget = '17'
-    }
-}
-
-dependencies {
-    implementation 'androidx.core:core-ktx:1.12.0'
-    implementation 'androidx.appcompat:appcompat:1.6.1'
-    implementation 'androidx.activity:activity-ktx:1.8.2'
-    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
-}
-EOF
+          cat > app/proguard-rules.pro <<'EOF'
+          EOF
 
           cat > app/src/main/AndroidManifest.xml <<'EOF'
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <uses-permission android:name="android.permission.INTERNET"/>
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-
-    <application
-        android:allowBackup="true"
-        android:icon="@android:drawable/sym_def_app_icon"
-        android:label="Acellus Auto Answer"
-        android:theme="@style/Theme.AcellusAutoAnswer">
-
-        <activity
-            android:name=".MainActivity"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
-            </intent-filter>
-        </activity>
-
-        <service
-            android:name=".ScreenCaptureService"
-            android:exported="false"
-            android:foregroundServiceType="mediaProjection"/>
-
-        <service
-            android:name=".AcellusAccessibilityService"
-            android:exported="true"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService"/>
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/accessibility_service_config"/>
-        </service>
-    </application>
-</manifest>
-EOF
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET"/>
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+              <application
+                  android:allowBackup="true"
+                  android:icon="@android:drawable/sym_def_app_icon"
+                  android:label="Acellus Auto Answer"
+                  android:theme="@style/Theme.AcellusAutoAnswer">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+                  <service
+                      android:name=".ScreenCaptureService"
+                      android:exported="false"
+                      android:foregroundServiceType="mediaProjection"/>
+                  <service
+                      android:name=".AcellusAccessibilityService"
+                      android:exported="true"
+                      android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+                      <intent-filter>
+                          <action android:name="android.accessibilityservice.AccessibilityService"/>
+                      </intent-filter>
+                      <meta-data
+                          android:name="android.accessibilityservice"
+                          android:resource="@xml/accessibility_service_config"/>
+                  </service>
+              </application>
+          </manifest>
+          EOF
 
           cat > app/src/main/res/xml/accessibility_service_config.xml <<'EOF'
-<?xml version="1.0" encoding="utf-8"?>
-<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
-    android:accessibilityEventTypes="typeAllMask"
-    android:accessibilityFeedbackType="feedbackGeneric"
-    android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows|flagReportViewIds"
-    android:canPerformGestures="true"
-    android:canRetrieveWindowContent="true"
-    android:description="@string/accessibility_description"
-    android:notificationTimeout="100"/>
-EOF
+          <?xml version="1.0" encoding="utf-8"?>
+          <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+              android:accessibilityEventTypes="typeAllMask"
+              android:accessibilityFeedbackType="feedbackGeneric"
+              android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows|flagReportViewIds"
+              android:canPerformGestures="true"
+              android:canRetrieveWindowContent="true"
+              android:description="@string/accessibility_description"
+              android:notificationTimeout="100"/>
+          EOF
 
           cat > app/src/main/res/values/strings.xml <<'EOF'
-<resources>
-    <string name="app_name">Acellus Auto Answer</string>
-    <string name="accessibility_description">Allows Acellus Auto Answer to tap the correct answer on screen.</string>
-</resources>
-EOF
+          <resources>
+              <string name="app_name">Acellus Auto Answer</string>
+              <string name="accessibility_description">Allows Acellus Auto Answer to tap the correct answer on screen.</string>
+          </resources>
+          EOF
 
           cat > app/src/main/res/values/themes.xml <<'EOF'
-<resources>
-    <style name="Theme.AcellusAutoAnswer" parent="Theme.AppCompat.Light.DarkActionBar"/>
-</resources>
-EOF
+          <resources>
+              <style name="Theme.AcellusAutoAnswer" parent="Theme.AppCompat.Light.DarkActionBar"/>
+          </resources>
+          EOF
 
           cat > app/src/main/res/layout/activity_main.xml <<'EOF'
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical"
-    android:padding="16dp"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent">
-
-    <EditText
-        android:id="@+id/apiKeyInput"
-        android:hint="OpenAI API Key (sk-...)"
-        android:inputType="textPassword"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"/>
-
-    <Button
-        android:id="@+id/saveKeyBtn"
-        android:text="Save key"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"/>
-
-    <Button
-        android:id="@+id/enableAccessibilityBtn"
-        android:text="1) Enable Accessibility Service"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"/>
-
-    <Button
-        android:id="@+id/startBtn"
-        android:text="2) Start (Share Screen)"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"/>
-
-    <Button
-        android:id="@+id/stopBtn"
-        android:text="Stop"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"/>
-
-    <TextView
-        android:id="@+id/status"
-        android:paddingTop="12dp"
-        android:text="Ready."
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"/>
-</LinearLayout>
-EOF
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:orientation="vertical"
+              android:padding="16dp"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent">
+              <EditText
+                  android:id="@+id/apiKeyInput"
+                  android:hint="OpenAI API Key (sk-...)"
+                  android:inputType="textPassword"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"/>
+              <Button
+                  android:id="@+id/saveKeyBtn"
+                  android:text="Save key"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"/>
+              <Button
+                  android:id="@+id/enableAccessibilityBtn"
+                  android:text="1) Enable Accessibility"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"/>
+              <Button
+                  android:id="@+id/startBtn"
+                  android:text="2) Start (Share Screen)"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"/>
+              <Button
+                  android:id="@+id/stopBtn"
+                  android:text="Stop"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"/>
+              <TextView
+                  android:id="@+id/status"
+                  android:paddingTop="12dp"
+                  android:text="Ready."
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"/>
+          </LinearLayout>
+          EOF
 
           cat > app/src/main/java/com/example/acellusautoanswer/AcellusAccessibilityService.kt <<'EOF'
-package com.example.acellusautoanswer
-
-import android.accessibilityservice.AccessibilityService
-import android.accessibilityservice.GestureDescription
-import android.graphics.Path
-import android.util.Log
-import android.view.accessibility.AccessibilityEvent
-
-class AcellusAccessibilityService : AccessibilityService() {
-
-    override fun onServiceConnected() {
-        instance = this
-        Log.i(TAG, "Accessibility service connected")
-    }
-
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
-
-    override fun onInterrupt() {}
-
-    fun clickAt(x: Float, y: Float) {
-        val path = Path().apply { moveTo(x, y) }
-        val stroke = GestureDescription.StrokeDescription(path, 0L, 60L)
-        val gesture = GestureDescription.Builder().addStroke(stroke).build()
-        dispatchGesture(gesture, null, null)
-    }
-
-    companion object {
-        const val TAG = "AcellusA11y"
-
-        @Volatile
-        var instance: AcellusAccessibilityService? = null
-    }
-}
-EOF
+          package com.example.acellusautoanswer
+          import android.accessibilityservice.AccessibilityService
+          import android.accessibilityservice.GestureDescription
+          import android.graphics.Path
+          import android.util.Log
+          import android.view.accessibility.AccessibilityEvent
+          class AcellusAccessibilityService : AccessibilityService() {
+              override fun onServiceConnected() {
+                  instance = this
+                  Log.i(TAG, "Accessibility service connected")
+              }
+              override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
+              override fun onInterrupt() {}
+              fun clickAt(x: Float, y: Float) {
+                  val path = Path().apply { moveTo(x, y) }
+                  val stroke = GestureDescription.StrokeDescription(path, 0L, 60L)
+                  val gesture = GestureDescription.Builder().addStroke(stroke).build()
+                  dispatchGesture(gesture, null, null)
+              }
+              companion object {
+                  const val TAG = "AcellusA11y"
+                  @Volatile
+                  var instance: AcellusAccessibilityService? = null
+              }
+          }
+          EOF
 
           cat > app/src/main/java/com/example/acellusautoanswer/OpenAIClient.kt <<'EOF'
-package com.example.acellusautoanswer
-
-import android.util.Base64
-import android.util.Log
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
-import org.json.JSONArray
-import org.json.JSONObject
-import java.util.concurrent.TimeUnit
-
-data class AnswerResult(
-    val answerText: String,
-    val answerIndex: Int,
-    val clickX: Int,
-    val clickY: Int,
-    val confidence: Double,
-    val raw: String
-)
-
-class OpenAIClient(private val apiKey: String) {
-
-    private val client = OkHttpClient.Builder()
-        .connectTimeout(30, TimeUnit.SECONDS)
-        .readTimeout(60, TimeUnit.SECONDS)
-        .build()
-
-    fun solve(pngBytes: ByteArray, imageW: Int, imageH: Int): AnswerResult? {
-        val b64 = Base64.encodeToString(pngBytes, Base64.NO_WRAP)
-
-        val prompt = """
-            You are solving an Acellus multiple-choice question from a phone screenshot.
-            Return ONLY valid JSON:
-            {
-              "answer_index": 0,
-              "answer_text": "...",
-              "confidence": 0.0,
-              "click_x": 0,
-              "click_y": 0
-            }
-            answer_index is 0-based (A=0, B=1, C=2, D=3).
-            click_x/click_y must be pixel coordinates inside the image.
-            The image is ${imageW}x${imageH} pixels. Click the CENTER of the correct answer.
-            If unsure, set confidence below 0.55.
-        """.trimIndent()
-
-        val userContent = JSONArray().apply {
-            put(JSONObject().put("type", "text").put("text", prompt))
-            put(
-                JSONObject().put("type", "image_url").put(
-                    "image_url",
-                    JSONObject().put("url", "data:image/png;base64,$b64")
-                )
-            )
-        }
-
-        val body = JSONObject().apply {
-            put("model", "gpt-4o-mini")
-            put("temperature", 0)
-            put("max_tokens", 300)
-            put(
-                "messages",
-                JSONArray().put(
-                    JSONObject().put("role", "user").put("content", userContent)
-                )
-            )
-        }
-
-        val request = Request.Builder()
-            .url("https://api.openai.com/v1/chat/completions")
-            .header("Authorization", "Bearer $apiKey")
-            .post(body.toString().toRequestBody("application/json".toMediaType()))
-            .build()
-
-        return try {
-            client.newCall(request).execute().use { response ->
-                val text = response.body?.string() ?: return null
-                Log.d(TAG, "Response: $text")
-                if (!response.isSuccessful) return null
-                val json = JSONObject(text)
-                val content = json
-                    .getJSONArray("choices")
-                    .getJSONObject(0)
-                    .getJSONObject("message")
-                    .getString("content")
-                parseJson(content)
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Request error", e)
-            null
-        }
-    }
-
-    private fun parseJson(raw: String): AnswerResult? {
-        var s = raw.trim()
-        s = s.replace(Regex("^```(?:json)?\\s*"), "").replace(Regex("\\s*```$"), "")
-        return try {
-            val obj = JSONObject(s)
-            AnswerResult(
-                answerText = obj.optString("answer_text", ""),
-                answerIndex = obj.optInt("answer_index", -1),
-                clickX = obj.optInt("click_x", -1),
-                clickY = obj.optInt("click_y", -1),
-                confidence = obj.optDouble("confidence", 0.0),
-                raw = s
-            )
-        } catch (e: Exception) {
-            Log.e(TAG, "Parse error: $s", e)
-            null
-        }
-    }
-
-    companion object {
-        private const val TAG = "OpenAIClient"
-    }
-}
-EOF
+          package com.example.acellusautoanswer
+          import android.util.Base64
+          import android.util.Log
+          import okhttp3.MediaType.Companion.toMediaType
+          import okhttp3.OkHttpClient
+          import okhttp3.Request
+          import okhttp3.RequestBody.Companion.toRequestBody
+          import org.json.JSONArray
+          import org.json.JSONObject
+          import java.util.concurrent.TimeUnit
+          data class AnswerResult(
+              val answerText: String,
+              val answerIndex: Int,
+              val clickX: Int,
+              val clickY: Int,
+              val confidence: Double,
+              val raw: String
+          )
+          class OpenAIClient(private val apiKey: String) {
+              private val client = OkHttpClient.Builder()
+                  .connectTimeout(30, TimeUnit.SECONDS)
+                  .readTimeout(60, TimeUnit.SECONDS)
+                  .build()
+              fun solve(pngBytes: ByteArray, imageW: Int, imageH: Int): AnswerResult? {
+                  val b64 = Base64.encodeToString(pngBytes, Base64.NO_WRAP)
+                  val prompt = """
+                      You are solving an Acellus multiple-choice question from a phone screenshot.
+                      Return ONLY valid JSON:
+                      {
+                        "answer_index": 0,
+                        "answer_text": "...",
+                        "confidence": 0.0,
+                        "click_x": 0,
+                        "click_y": 0
+                      }
+                      answer_index is 0-based. click_x/click_y must be pixel coordinates.
+                      The image is ${'$'}{imageW}x${'$'}{imageH} pixels. Click CENTER of correct answer.
+                      If unsure, set confidence below 0.55.
+                  """.trimIndent()
+                  val userContent = JSONArray().apply {
+                      put(JSONObject().put("type", "text").put("text", prompt))
+                      put(JSONObject().put("type", "image_url").put(
+                          "image_url", JSONObject().put("url", "data:image/png;base64," + b64))
+                      )
+                  }
+                  val body = JSONObject().apply {
+                      put("model", "gpt-4o-mini")
+                      put("temperature", 0)
+                      put("max_tokens", 300)
+                      put("messages", JSONArray().put(
+                          JSONObject().put("role", "user").put("content", userContent)
+                      ))
+                  }
+                  val request = Request.Builder()
+                      .url("https://api.openai.com/v1/chat/completions")
+                      .header("Authorization", "Bearer " + apiKey)
+                      .post(body.toString().toRequestBody("application/json".toMediaType()))
+                      .build()
+                  return try {
+                      client.newCall(request).execute().use { response ->
+                          val text = response.body?.string() ?: return null
+                          Log.d(TAG, "Response: " + text)
+                          if (!response.isSuccessful) return null
+                          val json = JSONObject(text)
+                          val content = json
+                              .getJSONArray("choices")
+                              .getJSONObject(0)
+                              .getJSONObject("message")
+                              .getString("content")
+                          parseJson(content)
+                      }
+                  } catch (e: Exception) {
+                      Log.e(TAG, "Request error", e)
+                      null
+                  }
+              }
+              private fun parseJson(raw: String): AnswerResult? {
+                  var s = raw.trim()
+                  s = s.replace(Regex("^```(?:json)?\s*"), "").replace(Regex("\s*```$"), "")
+                  return try {
+                      val obj = JSONObject(s)
+                      AnswerResult(
+                          answerText = obj.optString("answer_text", ""),
+                          answerIndex = obj.optInt("answer_index", -1),
+                          clickX = obj.optInt("click_x", -1),
+                          clickY = obj.optInt("click_y", -1),
+                          confidence = obj.optDouble("confidence", 0.0),
+                          raw = s
+                      )
+                  } catch (e: Exception) {
+                      Log.e(TAG, "Parse error: " + s, e)
+                      null
+                  }
+              }
+              companion object {
+                  private const val TAG = "OpenAIClient"
+              }
+          }
+          EOF
 
           cat > app/src/main/java/com/example/acellusautoanswer/ScreenCaptureService.kt <<'EOF'
-package com.example.acellusautoanswer
-
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.Service
-import android.content.Context
-import android.content.Intent
-import android.graphics.Bitmap
-import android.graphics.PixelFormat
-import android.graphics.Rect
-import android.hardware.display.DisplayManager
-import android.hardware.display.VirtualDisplay
-import android.media.ImageReader
-import android.media.projection.MediaProjection
-import android.media.projection.MediaProjectionManager
-import android.os.Build
-import android.os.IBinder
-import android.util.Log
-import android.view.WindowManager
-import androidx.core.app.NotificationCompat
-import java.io.ByteArrayOutputStream
-
-class ScreenCaptureService : Service() {
-
-    private var projection: MediaProjection? = null
-    private var imageReader: ImageReader? = null
-    private var virtualDisplay: VirtualDisplay? = null
-    private var screenW = 0
-    private var screenH = 0
-    private var worker: Thread? = null
-
-    @Volatile private var running = false
-    @Volatile private var lastAnswerKey: String = ""
-
-    override fun onBind(intent: Intent?): IBinder? = null
-
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        when (intent?.action) {
-            ACTION_START -> {
-                val resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, 0)
-                @Suppress("DEPRECATION")
-                val data = intent.getParcelableExtra<Intent>(EXTRA_DATA)
-                if (data != null) {
-                    startForegroundWithNotification()
-                    startProjection(resultCode, data)
-                }
-            }
-            ACTION_STOP -> stopEverything()
-        }
-        return START_STICKY
-    }
-
-    private fun startForegroundWithNotification() {
-        val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            nm.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "Acellus", NotificationManager.IMPORTANCE_LOW)
-            )
-        }
-        val notif = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Acellus Auto Answer")
-            .setContentText("Watching screen for questions...")
-            .setSmallIcon(android.R.drawable.ic_menu_view)
-            .build()
-        startForeground(NOTIFICATION_ID, notif)
-    }
-
-    private fun startProjection(resultCode: Int, data: Intent) {
-        val mpm = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-        val wm = getSystemService(WINDOW_SERVICE) as WindowManager
-
-        val bounds: Rect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            wm.currentWindowMetrics.bounds
-        } else {
-            val dm = android.util.DisplayMetrics()
-            @Suppress("DEPRECATION")
-            wm.defaultDisplay.getRealMetrics(dm)
-            Rect(0, 0, dm.widthPixels, dm.heightPixels)
-        }
-        screenW = bounds.width()
-        screenH = bounds.height()
-
-        projection = mpm.getMediaProjection(resultCode, data)
-        val density = resources.displayMetrics.densityDpi
-
-        imageReader = ImageReader.newInstance(
-            screenW, screenH, PixelFormat.RGBA_8888, 2
-        )
-
-        virtualDisplay = projection?.createVirtualDisplay(
-            "AcellusCapture",
-            screenW, screenH, density,
-            DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
-            imageReader?.surface, null, null
-        )
-
-        running = true
-        worker = Thread { loop() }.also { it.start() }
-        Log.i(TAG, "Projection started: ${screenW}x${screenH}")
-    }
-
-    private fun loop() {
-        val prefs = getSharedPreferences("acellus", Context.MODE_PRIVATE)
-        val apiKey = prefs.getString("openai_key", "") ?: ""
-        if (apiKey.isBlank()) {
-            Log.e(TAG, "Missing OpenAI key in prefs")
-            return
-        }
-        val client = OpenAIClient(apiKey)
-
-        while (running) {
-            try {
-                val frame = grabFrame()
-                if (frame == null) {
-                    Thread.sleep(300)
-                    continue
-                }
-
-                val scaledW = screenW / 2
-                val scaledH = screenH / 2
-                val scaled = Bitmap.createScaledBitmap(frame, scaledW, scaledH, true)
-
-                val bos = ByteArrayOutputStream()
-                scaled.compress(Bitmap.CompressFormat.PNG, 100, bos)
-                val bytes = bos.toByteArray()
-
-                val result = client.solve(bytes, scaledW, scaledH)
-                if (result != null &&
-                    result.clickX >= 0 && result.clickY >= 0 &&
-                    result.confidence >= 0.55
-                ) {
-                    val scaleX = screenW.toFloat() / scaledW
-                    val scaleY = screenH.toFloat() / scaledH
-                    val x = result.clickX * scaleX
-                    val y = result.clickY * scaleY
-
-                    val key = "${result.answerText}|${result.answerIndex}"
-                    if (key != lastAnswerKey) {
-                        lastAnswerKey = key
-                        AcellusAccessibilityService.instance?.clickAt(x, y)
-                        Log.i(TAG, "Clicked ($x,$y) for '${result.answerText}' conf=${result.confidence}")
-                    }
-                }
-
-                Thread.sleep(LOOP_INTERVAL_MS)
-            } catch (e: InterruptedException) {
-                break
-            } catch (e: Exception) {
-                Log.e(TAG, "Loop error", e)
-                Thread.sleep(1000)
-            }
-        }
-    }
-
-    private fun grabFrame(): Bitmap? {
-        val image = imageReader?.acquireLatestImage() ?: return null
-        return try {
-            val w = image.width
-            val h = image.height
-            val planes = image.planes
-            val buffer = planes[0].buffer
-            val pixelStride = planes[0].pixelStride
-            val rowStride = planes[0].rowStride
-            val rowPadding = rowStride - pixelStride * w
-
-            val padded = Bitmap.createBitmap(
-                w + rowPadding / pixelStride, h, Bitmap.Config.ARGB_8888
-            )
-            padded.copyPixelsFromBuffer(buffer)
-
-            if (padded.width != w) {
-                Bitmap.createBitmap(padded, 0, 0, w, h)
-            } else {
-                padded
-            }
-        } finally {
-            image.close()
-        }
-    }
-
-    private fun stopEverything() {
-        running = false
-        worker?.interrupt()
-
-        try { virtualDisplay?.release() } catch (_: Exception) {}
-        try { imageReader?.close() } catch (_: Exception) {}
-        try { projection?.stop() } catch (_: Exception) {}
-
-        virtualDisplay = null
-        imageReader = null
-        projection = null
-
-        stopForeground(STOP_FOREGROUND_REMOVE)
-        stopSelf()
-        Log.i(TAG, "Stopped")
-    }
-
-    override fun onDestroy() {
-        running = false
-        super.onDestroy()
-    }
-
-    companion object {
-        const val TAG = "ScreenCaptureSvc"
-        const val EXTRA_RESULT_CODE = "result_code"
-        const val EXTRA_DATA = "data"
-        const val ACTION_START = "com.example.acellusautoanswer.START"
-        const val ACTION_STOP = "com.example.acellusautoanswer.STOP"
-        const val CHANNEL_ID = "acellus_channel"
-        const val NOTIFICATION_ID = 1
-        const val LOOP_INTERVAL_MS = 2500L
-    }
-}
-EOF
+          package com.example.acellusautoanswer
+          import android.app.NotificationChannel
+          import android.app.NotificationManager
+          import android.app.Service
+          import android.content.Context
+          import android.content.Intent
+          import android.graphics.Bitmap
+          import android.graphics.PixelFormat
+          import android.graphics.Rect
+          import android.hardware.display.DisplayManager
+          import android.hardware.display.VirtualDisplay
+          import android.media.ImageReader
+          import android.media.projection.MediaProjection
+          import android.media.projection.MediaProjectionManager
+          import android.os.Build
+          import android.os.IBinder
+          import android.util.Log
+          import android.view.WindowManager
+          import androidx.core.app.NotificationCompat
+          import java.io.ByteArrayOutputStream
+          class ScreenCaptureService : Service() {
+              private var projection: MediaProjection? = null
+              private var imageReader: ImageReader? = null
+              private var virtualDisplay: VirtualDisplay? = null
+              private var screenW = 0
+              private var screenH = 0
+              private var worker: Thread? = null
+              @Volatile private var running = false
+              @Volatile private var lastAnswerKey: String = ""
+              override fun onBind(intent: Intent?): IBinder? = null
+              override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+                  when (intent?.action) {
+                      ACTION_START -> {
+                          val resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, 0)
+                          @Suppress("DEPRECATION")
+                          val data = intent.getParcelableExtra<Intent>(EXTRA_DATA)
+                          if (data != null) {
+                              startForegroundWithNotification()
+                              startProjection(resultCode, data)
+                          }
+                      }
+                      ACTION_STOP -> stopEverything()
+                  }
+                  return START_STICKY
+              }
+              private fun startForegroundWithNotification() {
+                  val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      nm.createNotificationChannel(
+                          NotificationChannel(CHANNEL_ID, "Acellus", NotificationManager.IMPORTANCE_LOW)
+                      )
+                  }
+                  val notif = NotificationCompat.Builder(this, CHANNEL_ID)
+                      .setContentTitle("Acellus Auto Answer")
+                      .setContentText("Watching screen...")
+                      .setSmallIcon(android.R.drawable.ic_menu_view)
+                      .build()
+                  startForeground(NOTIFICATION_ID, notif)
+              }
+              private fun startProjection(resultCode: Int, data: Intent) {
+                  val mpm = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+                  val wm = getSystemService(WINDOW_SERVICE) as WindowManager
+                  val bounds: Rect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                      wm.currentWindowMetrics.bounds
+                  } else {
+                      val dm = android.util.DisplayMetrics()
+                      @Suppress("DEPRECATION")
+                      wm.defaultDisplay.getRealMetrics(dm)
+                      Rect(0, 0, dm.widthPixels, dm.heightPixels)
+                  }
+                  screenW = bounds.width()
+                  screenH = bounds.height()
+                  projection = mpm.getMediaProjection(resultCode, data).also { proj ->
+                      proj.registerCallback(object : MediaProjection.Callback() {
+                          override fun onStop() {
+                              stopEverything()
+                          }
+                      }, null)
+                  }
+                  val density = resources.displayMetrics.densityDpi
+                  imageReader = ImageReader.newInstance(
+                      screenW, screenH, PixelFormat.RGBA_8888, 2
+                  )
+                  virtualDisplay = projection?.createVirtualDisplay(
+                      "AcellusCapture", screenW, screenH, density,
+                      DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+                      imageReader?.surface, null, null
+                  )
+                  running = true
+                  worker = Thread { loop() }.also { it.start() }
+                  Log.i(TAG, "Projection started: " + screenW + "x" + screenH)
+              }
+              private fun loop() {
+                  val prefs = getSharedPreferences("acellus", Context.MODE_PRIVATE)
+                  val apiKey = prefs.getString("openai_key", "") ?: ""
+                  if (apiKey.isBlank()) {
+                      Log.e(TAG, "Missing OpenAI key")
+                      return
+                  }
+                  val client = OpenAIClient(apiKey)
+                  while (running) {
+                      try {
+                          val frame = grabFrame()
+                          if (frame == null) {
+                              Thread.sleep(300)
+                              continue
+                          }
+                          val scaledW = screenW / 2
+                          val scaledH = screenH / 2
+                          val scaled = Bitmap.createScaledBitmap(frame, scaledW, scaledH, true)
+                          val bos = ByteArrayOutputStream()
+                          scaled.compress(Bitmap.CompressFormat.PNG, 100, bos)
+                          val bytes = bos.toByteArray()
+                          val result = client.solve(bytes, scaledW, scaledH)
+                          if (result != null &&
+                              result.clickX >= 0 && result.clickY >= 0 &&
+                              result.confidence >= 0.55
+                          ) {
+                              val scaleX = screenW.toFloat() / scaledW
+                              val scaleY = screenH.toFloat() / scaledH
+                              val x = result.clickX * scaleX
+                              val y = result.clickY * scaleY
+                              val key = result.answerText + "|" + result.answerIndex
+                              if (key != lastAnswerKey) {
+                                  lastAnswerKey = key
+                                  AcellusAccessibilityService.instance?.clickAt(x, y)
+                                  Log.i(TAG, "Clicked (" + x + "," + y + ") for '" + result.answerText + "'")
+                              }
+                          }
+                          Thread.sleep(LOOP_INTERVAL_MS)
+                      } catch (e: InterruptedException) {
+                          break
+                      } catch (e: Exception) {
+                          Log.e(TAG, "Loop error", e)
+                          Thread.sleep(1000)
+                      }
+                  }
+              }
+              private fun grabFrame(): Bitmap? {
+                  val image = imageReader?.acquireLatestImage() ?: return null
+                  return try {
+                      val w = image.width
+                      val h = image.height
+                      val planes = image.planes
+                      val buffer = planes[0].buffer
+                      val pixelStride = planes[0].pixelStride
+                      val rowStride = planes[0].rowStride
+                      val rowPadding = rowStride - pixelStride * w
+                      val padded = Bitmap.createBitmap(
+                          w + rowPadding / pixelStride, h, Bitmap.Config.ARGB_8888
+                      )
+                      padded.copyPixelsFromBuffer(buffer)
+                      if (padded.width != w) {
+                          Bitmap.createBitmap(padded, 0, 0, w, h)
+                      } else {
+                          padded
+                      }
+                  } finally {
+                      image.close()
+                  }
+              }
+              private fun stopEverything() {
+                  running = false
+                  worker?.interrupt()
+                  try { virtualDisplay?.release() } catch (_: Exception) {}
+                  try { imageReader?.close() } catch (_: Exception) {}
+                  try { projection?.stop() } catch (_: Exception) {}
+                  virtualDisplay = null
+                  imageReader = null
+                  projection = null
+                  stopForeground(STOP_FOREGROUND_REMOVE)
+                  stopSelf()
+                  Log.i(TAG, "Stopped")
+              }
+              override fun onDestroy() {
+                  running = false
+                  super.onDestroy()
+              }
+              companion object {
+                  const val TAG = "ScreenCaptureSvc"
+                  const val EXTRA_RESULT_CODE = "result_code"
+                  const val EXTRA_DATA = "data"
+                  const val ACTION_START = "com.example.acellusautoanswer.START"
+                  const val ACTION_STOP = "com.example.acellusautoanswer.STOP"
+                  const val CHANNEL_ID = "acellus_channel"
+                  const val NOTIFICATION_ID = 1
+                  const val LOOP_INTERVAL_MS = 2500L
+              }
+          }
+          EOF
 
           cat > app/src/main/java/com/example/acellusautoanswer/MainActivity.kt <<'EOF'
-package com.example.acellusautoanswer
-
-import android.Manifest
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.media.projection.MediaProjectionManager
-import android.os.Build
-import android.os.Bundle
-import android.provider.Settings
-import android.text.TextUtils
-import android.widget.Button
-import android.widget.EditText
-import android.widget.TextView
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
-
-class MainActivity : AppCompatActivity() {
-
-    private lateinit var statusView: TextView
-    private lateinit var apiKeyInput: EditText
-
-    private val projectionLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        val data = result.data
-        if (result.resultCode == RESULT_OK && data != null) {
-            val i = Intent(this, ScreenCaptureService::class.java).apply {
-                action = ScreenCaptureService.ACTION_START
-                putExtra(ScreenCaptureService.EXTRA_RESULT_CODE, result.resultCode)
-                putExtra(ScreenCaptureService.EXTRA_DATA, data)
-            }
-            ContextCompat.startForegroundService(this, i)
-            status("Watching screen. Open Acellus, then wait for auto-click.")
-        } else {
-            status("Screen capture denied.")
-        }
-    }
-
-    private val notifPermLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-
-        apiKeyInput = findViewById(R.id.apiKeyInput)
-        statusView = findViewById(R.id.status)
-
-        val prefs = getSharedPreferences("acellus", MODE_PRIVATE)
-        apiKeyInput.setText(prefs.getString("openai_key", ""))
-
-        findViewById<Button>(R.id.saveKeyBtn).setOnClickListener {
-            prefs.edit().putString("openai_key", apiKeyInput.text.toString().trim()).apply()
-            status("API key saved.")
-        }
-
-        findViewById<Button>(R.id.enableAccessibilityBtn).setOnClickListener {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-            status("Enable 'Acellus Auto Answer' under Accessibility, then come back.")
-        }
-
-        findViewById<Button>(R.id.startBtn).setOnClickListener {
-            val key = prefs.getString("openai_key", "") ?: ""
-            if (TextUtils.isEmpty(key)) {
-                status("Save OpenAI API key first.")
-                return@setOnClickListener
-            }
-            if (AcellusAccessibilityService.instance == null) {
-                status("Enable Accessibility service first.")
-                return@setOnClickListener
-            }
-            if (Build.VERSION.SDK_INT >= 33 &&
-                ContextCompat.checkSelfPermission(
-                    this, Manifest.permission.POST_NOTIFICATIONS
-                ) != PackageManager.PERMISSION_GRANTED
-            ) {
-                notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
-            val mgr = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-            projectionLauncher.launch(mgr.createScreenCaptureIntent())
-        }
-
-        findViewById<Button>(R.id.stopBtn).setOnClickListener {
-            startService(
-                Intent(this, ScreenCaptureService::class.java).apply {
-                    action = ScreenCaptureService.ACTION_STOP
-                }
-            )
-            status("Stopped.")
-        }
-    }
-
-    private fun status(s: String) {
-        statusView.text = s
-    }
-}
-EOF
-
+          package com.example.acellusautoanswer
+          import android.Manifest
+          import android.content.Intent
+          import android.content.pm.PackageManager
+          import android.media.projection.MediaProjectionManager
+          import android.os.Build
+          import android.os.Bundle
+          import android.provider.Settings
+          import android.text.TextUtils
+          import android.widget.Button
+          import android.widget.EditText
+          import android.widget.TextView
+          import androidx.activity.result.contract.ActivityResultContracts
+          import androidx.appcompat.app.AppCompatActivity
+          import androidx.core.content.ContextCompat
+          class MainActivity : AppCompatActivity() {
+              private lateinit var statusView: TextView
+              private lateinit var apiKeyInput: EditText
+              private val projectionLauncher = registerForActivityResult(
+                  ActivityResultContracts.StartActivityForResult()
+              ) { result ->
+                  val data = result.data
+                  if (result.resultCode == RESULT_OK && data != null) {
+                      val i = Intent(this, ScreenCaptureService::class.java).apply {
+                          action = ScreenCaptureService.ACTION_START
+                          putExtra(ScreenCaptureService.EXTRA_RESULT_CODE, result.resultCode)
+                          putExtra(ScreenCaptureService.EXTRA_DATA, data)
+                      }
+                      ContextCompat.startForegroundService(this, i)
+                      status("Watching screen. Open Acellus, wait for auto-click.")
+                  } else {
+                      status("Screen capture denied.")
+                  }
+              }
+              private val notifPermLauncher = registerForActivityResult(
+                  ActivityResultContracts.RequestPermission()
+              ) { }
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  setContentView(R.layout.activity_main)
+                  apiKeyInput = findViewById(R.id.apiKeyInput)
+                  statusView = findViewById(R.id.status)
+                  val prefs = getSharedPreferences("acellus", MODE_PRIVATE)
+                  apiKeyInput.setText(prefs.getString("openai_key", ""))
+                  findViewById<Button>(R.id.saveKeyBtn).setOnClickListener {
+                      prefs.edit().putString("openai_key", apiKeyInput.text.toString().trim()).apply()
+                      status("API key saved.")
+                  }
+                  findViewById<Button>(R.id.enableAccessibilityBtn).setOnClickListener {
+                      startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                      status("Enable 'Acellus Auto Answer' in Accessibility.")
+                  }
+                  findViewById<Button>(R.id.startBtn).setOnClickListener {
+                      val key = prefs.getString("openai_key", "") ?: ""
+                      if (TextUtils.isEmpty(key)) {
+                          status("Save OpenAI API key first.")
+                          return@setOnClickListener
+                      }
+                      if (AcellusAccessibilityService.instance == null) {
+                          status("Enable Accessibility service first.")
+                          return@setOnClickListener
+                      }
+                      if (Build.VERSION.SDK_INT >= 33 &&
+                          ContextCompat.checkSelfPermission(
+                              this, Manifest.permission.POST_NOTIFICATIONS
+                          ) != PackageManager.PERMISSION_GRANTED
+                      ) {
+                          notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                      }
+                      val mgr = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+                      projectionLauncher.launch(mgr.createScreenCaptureIntent())
+                  }
+                  findViewById<Button>(R.id.stopBtn).setOnClickListener {
+                      startService(
+                          Intent(this, ScreenCaptureService::class.java).apply {
+                              action = ScreenCaptureService.ACTION_STOP
+                          }
+                      )
+                      status("Stopped.")
+                  }
+              }
+              private fun status(s: String) {
+                  statusView.text = s
+              }
+          }
+          EOF
           echo "All project files written."
 
       - name: Build debug APK
